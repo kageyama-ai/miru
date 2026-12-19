@@ -1,0 +1,30 @@
+{
+  "port": 5899,
+  "blender": "",
+  "blender_threads": 4,
+  "export_timeout_sec": 900,
+  "data_dir": "data",
+  "poll_sec": 3,
+  "settle_sec": 6,
+  "initial_latest_per_folder": 3,
+  "watch": [
+    { "label": "sample", "path": "examples/sample", "recursive": false }
+  ],
+  "ignore_re": "(@|\\.blend\\d+$|^~|_tmp)",
+  "references": [],
+  "reference_frame": null,
+  "export": {
+    "include_re": "",
+    "exclude_re": "",
+    "face_re": "(?i)head|face",
+    "eye_re": "(?i)eye|iris|pupil|lash|brow",
+    "hair_re": "(?i)hair",
+    "blink_shape_keys": [
+      ["Blink"], ["blink"], ["Fcl_EYE_Close"],
+      ["eyeBlinkLeft", "eyeBlinkRight"], ["EyeBlink_L", "EyeBlink_R"], ["Eye_Blink_L", "Eye_Blink_R"]
+    ],
+    "blink_samples": [0.25, 0.5, 0.75, 1.0],
+    "disable_modifier_types": ["SUBSURF", "MULTIRES"],
+    "bake_vertex_colors": { "groups": [], "type": "DIFFUSE" }
+  }
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>miru</title>
+<style>
+  :root { --bg:#14181d; --panel:#1d232b; --line:#2e3742; --tx:#e8edf2; --mut:#9aa7b4; --acc:#5fd3c6; --warn:#ffcf5a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--tx); font-family: system-ui, "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif; font-size:16px; }
+  #app { display:flex; height:100%; }
+  #left { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 8px; background:var(--panel); border-bottom:1px solid var(--line); }
+  #bar select, #bar button, #bar label { font-size:15px; }
+  button { background:#2a333e; color:var(--tx); border:1px solid #3b4652; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:15px; }
+  button:hover { background:#34404d; }
+  button.on { background:#1f5a55; border-color:var(--acc); }
+  button:disabled { opacity:.4; cursor:default; }
+  select { background:#2a333e; color:var(--tx); border:1px solid #3b4652; border-radius:6px; padding:5px; max-width:330px; }
+  .grp { display:flex; gap:4px; align-items:center; padding:0 6px; border-left:1px solid var(--line); }
+  #viewwrap { position:relative; flex:1; min-height:0; }
+  #c { width:100%; height:100%; display:block; touch-action:none; }
+  .halflabel { position:absolute; top:6px; padding:2px 8px; background:rgba(0,0,0,.55); border-radius:4px; font-size:14px; pointer-events:none; }
+  #hud { position:absolute; left:8px; bottom:8px; background:rgba(0,0,0,.55); padding:3px 8px; border-radius:4px; font-size:14px; pointer-events:none; }
+  #status { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.6); padding:3px 8px; border-radius:4px; font-size:14px; color:var(--warn); pointer-events:none; }
+  #overlay { position:absolute; pointer-events:none; display:none; }
+  #side { width:400px; max-width:44vw; background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; overflow:hidden; }
+  #side h3 { margin:8px 10px 4px; font-size:15px; color:var(--acc); }
+  #refbtns { display:flex; flex-wrap:wrap; gap:4px; padding:6px 10px 0; }
+  #refbtns button { padding:4px 7px; font-size:14px; }
+  #refbox { padding:6px 10px; }
+  #refimg { width:100%; background:#000; border-radius:4px; cursor:zoom-in; display:block; }
+  #reflabel { font-size:14px; color:var(--mut); margin-top:3px; }
+  #marks { flex:1; min-height:90px; overflow:auto; padding:0 10px 10px; }
+  #tasks { max-height:30%; overflow:auto; padding:0 10px 10px; }
+  .sg { border:1px solid var(--line); border-radius:6px; padding:6px 8px; margin:6px 0; font-size:14px; line-height:1.45; }
+  .sg.running { border-color:#3fb68b; }
+  .sg b { font-size:15px; }
+  details.sg { padding:3px 8px; margin:4px 0; }
+  details.sg summary { cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  details.sg[open] summary { white-space:normal; }
+  #look { max-height:24%; flex:none; overflow:auto; padding:0 10px 4px; }
+  .mr { border:1px solid #ffd400; border-radius:6px; padding:6px 8px; margin:5px 0; font-size:15px; line-height:1.45; }
+  .mr.seen { border-color:var(--line); opacity:.55; }
+  .mr .row { display:flex; gap:6px; margin-top:4px; align-items:center; }
+  .mr button { padding:4px 10px; font-size:14px; }
+  .m { color:var(--mut); font-size:13px; }
+  .mk { border:1px solid var(--line); border-radius:6px; padding:6px; margin:6px 0; font-size:14px; display:flex; gap:8px; }
+  .mk img { width:96px; height:64px; object-fit:cover; border-radius:3px; cursor:zoom-in; }
+  .mk .t { flex:1; min-width:0; }
+  .mk .n { color:var(--acc); font-weight:bold; }
+  .mk .p { color:var(--mut); word-break:break-all; }
+  .mk .row { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .mk .row button { padding:3px 8px; font-size:13px; }
+  #pop { position:absolute; display:none; background:#222b34; border:1px solid var(--acc); border-radius:8px; padding:8px; z-index:5; width:300px; box-shadow:0 4px 16px rgba(0,0,0,.6); }
+  #pop input { width:100%; font-size:16px; padding:6px; background:#11161b; color:var(--tx); border:1px solid #3b4652; border-radius:5px; }
+  #pop .who { font-size:13px; color:var(--mut); margin-bottom:6px; word-break:break-all; }
+  #pop .row { display:flex; gap:6px; margin-top:6px; justify-content:flex-end; }
+  #modal { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; z-index:10; overflow:auto; cursor:zoom-out; }
+  #modal img { display:block; margin:auto; max-width:none; width:100%; }
+  #blinkv { width:3em; display:inline-block; text-align:right; }
+  input[type=range] { width:110px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/web/lib/three/build/three.module.js", "three/addons/": "/web/lib/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="left">
+    <div id="bar">
+      <span data-i18n="version"></span><select id="selVer"></select>
+      <label><input type="checkbox" id="auto" checked> <span data-i18n="latest"></span></label>
+      <div class="grp"><span data-i18n="compare"></span><select id="selCmp"></select></div>
+      <div class="grp" id="angles">
+        <button data-az="0" data-el="0" data-i18n="front"></button>
+        <button data-az="30" data-side="left">30</button><button data-az="45" data-side="left">45</button><button data-az="90" data-side="left">90</button>
+        <button data-az="-30" data-side="right">30</button><button data-az="-45" data-side="right">45</button><button data-az="-90" data-side="right">90</button>
+        <button data-az="0" data-el="-25" data-i18n="below"></button>
+      </div>
+      <div class="grp">
+        <button id="bOrtho" data-i18n="ortho"></button>
+        <button id="bHair" class="on" data-i18n="hair"></button>
+        <button id="bGray" data-i18n="gray"></button>
+        <button id="bMark" class="on" data-i18n="mark"></button>
+        <button id="bSnap" data-i18n="snap" data-i18n-title="snapTip"></button>
+        <span id="overGrp" style="display:none"><button id="bOver" data-i18n="overlay" data-i18n-title="overlayTip"></button>
+        <input type="range" id="overOp" min="0" max="100" value="50" data-i18n-title="overlayOp"></span>
+      </div>
+      <div class="grp" id="blinkGrp">
+        <span data-i18n="blink"></span><input type="range" id="blink" min="0" max="1000" value="0"><span id="blinkv">0.00</span>
+      </div>
+      <div class="grp"><span data-i18n="bg"></span><select id="selBg"><option value="#000000" data-i18n="black"></option><option value="#3a3a3a" selected data-i18n="grayBg"></option><option value="#ededE8" data-i18n="white"></option></select></div>
+      <div class="grp"><button id="bLang" data-i18n="lang"></button></div>
+    </div>
+    <div id="viewwrap">
+      <canvas id="c"></canvas>
+      <div id="lblL" class="halflabel" style="left:8px; display:none"></div>
+      <div id="lblR" class="halflabel" style="left:8px"></div>
+      <img id="overlay" alt="">
+      <div id="hud"></div>
+      <div id="status"></div>
+      <div id="pop">
+        <div class="who" id="popWho"></div>
+        <input id="popNote" data-i18n-ph="notePh">
+        <div class="row"><button id="popCancel" data-i18n="cancel"></button><button id="popOk" class="on" data-i18n="keep"></button></div>
+      </div>
+    </div>
+  </div>
+  <div id="side">
+    <div id="refWrap" style="display:none">
+      <div id="refbtns"></div>
+      <div id="refbox"><img id="refimg" alt=""><div id="reflabel"></div></div>
+    </div>
+    <h3 id="lookH" style="display:none;color:#ffd400" data-i18n="look"></h3>
+    <div id="look"></div>
+    <h3><span data-i18n="marks"></span> <label style="font-size:13px;color:#9aa7b4;font-weight:normal"><input type="checkbox" id="allMarks"> <span data-i18n="otherMarks"></span></label></h3>
+    <div id="marks"></div>
+    <h3 id="tasksH" style="display:none" data-i18n="tasks"></h3>
+    <div id="tasks"></div>
+  </div>
+</div>
+<div id="modal"><img id="modalImg" alt=""></div>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>
