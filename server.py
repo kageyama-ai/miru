@@ -4,9 +4,11 @@
 #   python server.py [--port N] [--config path] [--watch path ...]
 import argparse, base64, datetime, json, mimetypes, os, re, shutil, subprocess, sys, threading, time, traceback, uuid, glob
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 
-VERSION = "0.1.0"
+import ai_check
+
+VERSION = "0.2.0"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(ROOT, "web")
 
@@ -50,7 +52,8 @@ VERSIONS_JSON = os.path.join(DATA, "versions.json")
 TASKS_JSON = os.path.join(DATA, "tasks.json")
 LOOK_JSON = os.path.join(DATA, "look.json")
 LOG = os.path.join(DATA, "server.log")
-for d in (VER_DIR, TEX_DIR, MARK_DIR):
+AI_DIR = os.path.join(DATA, "ai")
+for d in (VER_DIR, TEX_DIR, MARK_DIR, AI_DIR):
     os.makedirs(d, exist_ok=True)
 
 lock = threading.RLock()
@@ -375,10 +378,16 @@ class H(BaseHTTPRequestHandler):
                 return self.send_error(404)
             if path == "/api/marks":
                 return self.send_json({"rows": read_jsonl(MARKS_JSONL)})
+            if path == "/api/ai/status":
+                return self.send_json(ai_check.status(load_cfg()))
+            if path == "/api/ai/result":
+                vid = (parse_qs(urlparse(self.path).query).get("v") or [""])[0]
+                return self.send_json({"result": ai_check.read_result(AI_DIR, vid) if vid else None})
             if path == "/api/board":
                 return self.send_json({"tasks": read_json(TASKS_JSON, []), "look": read_json(LOOK_JSON, [])})
             for prefix, base, cache in (("/web/", WEB_DIR, path.startswith("/web/lib/")), ("/versions/", VER_DIR, False),
-                                        ("/tex/", TEX_DIR, True), ("/marks/", MARK_DIR, False)):
+                                        ("/tex/", TEX_DIR, True), ("/marks/", MARK_DIR, False),
+                                        ("/ai/", AI_DIR, False)):
                 if path.startswith(prefix):
                     fp = self.under(base, path[len(prefix):])
                     return self.send_file(fp, cache) if fp else self.send_error(403)
@@ -424,6 +433,13 @@ class H(BaseHTTPRequestHandler):
             with open(os.path.join(MARK_DIR, fn), "wb") as f:
                 f.write(base64.b64decode(img.split(",", 1)[1]))
             return self.send_json({"image": f"marks/{fn}"})
+        if u.path == "/api/ai/check":
+            vid = data.get("version") or ""
+            v = next((x for x in state["versions"] if x["id"] == vid), None)
+            if not v:
+                return self.send_json({"error": "no such version"}, 404)
+            r = ai_check.start_check(load_cfg(), AI_DIR, vid, v["name"], data.get("shots") or [], log)
+            return self.send_json(r, 200 if r.get("ok") else 409)
         if u.path == "/api/marks/delete":
             sid = data.get("id")
             with lock:
@@ -468,6 +484,7 @@ def main():
     b = find_blender(cfg)
     log("config", CFG_PATH)
     log("blender", b or "NOT FOUND (set \"blender\" in config.json)")
+    log("ai check", "on" if ai_check.status(cfg)["enabled"] else "off (no API key, or \"ai.enabled\" is false)")
     for w in cfg.get("watch", []):
         log("watch", rel(w["path"]), "" if os.path.exists(rel(w["path"])) else "(does not exist yet)")
     threading.Thread(target=watcher, daemon=True).start()

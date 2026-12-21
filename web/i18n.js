@@ -24,6 +24,13 @@ export const STR = {
     copyHead: '次の印の所を見てください。part は Blender のオブジェクト名、vertex はその網の頂点番号、point_blender は Blender の世界座標(m)、view は見ていた向き、blink は瞬きの値(0 開き〜1 閉じ)です。',
     copyImg: '画面の絵: {path}',
     lang: 'English',
+    aiTitle: 'AI の指摘', aiRun: 'AI に見せる', aiAgain: 'もう一度見せる', aiShooting: '撮っています…',
+    aiRunning: '聞いています {n}/{m}', aiSummary: '{n} 枚を見て、あやしい絵 {k} 枚', aiNone: 'あやしい所は出ませんでした(見落としはありえます)',
+    aiIdle: 'この版はまだ見せていません', aiFail: 'AI に見せられませんでした',
+    aiStop_auth: '鍵が通りませんでした(401)。残りは聞いていません', aiStop_payment: '支払いか枠の問題で止まりました(402)。残りは聞いていません',
+    aiStop_denied: '使う権利がありません(403)。残りは聞いていません', aiStop_quota: '呼ぶ回数の枠を越えました(429)。残りは聞いていません',
+    aiStop_limit: '1回に聞く数の上限で止めました', aiStop_day_limit: '今日の上限に届いたので止めました', aiStop_network: 'つながらないので止めました',
+    aiStop_http: 'AI の返事がエラーでした', aiStop_error: 'AI に聞く途中で失敗しました',
   },
   en: {
     title: 'miru — turn it, look, mark it',
@@ -49,6 +56,13 @@ export const STR = {
     copyHead: 'Please look at the spot in this mark. part = Blender object name, vertex = vertex index in that mesh, point_blender = Blender world coordinates (m), view = the viewing angle, blink = blink value (0 open .. 1 closed).',
     copyImg: 'Screenshot: {path}',
     lang: '日本語',
+    aiTitle: 'AI check', aiRun: 'Show it to the AI', aiAgain: 'Check again', aiShooting: 'Rendering…',
+    aiRunning: 'Asking {n}/{m}', aiSummary: 'Looked at {n} views, {k} look suspicious', aiNone: 'Nothing suspicious found (it can still miss things)',
+    aiIdle: 'This version has not been checked', aiFail: 'Could not run the AI check',
+    aiStop_auth: 'The API key was rejected (401). The rest was not asked', aiStop_payment: 'Stopped by billing or quota (402). The rest was not asked',
+    aiStop_denied: 'Not allowed to use the API (403). The rest was not asked', aiStop_quota: 'Rate or quota limit reached (429). The rest was not asked',
+    aiStop_limit: 'Stopped at the per-check call limit', aiStop_day_limit: 'Stopped: daily call limit reached', aiStop_network: 'Stopped: cannot reach the API',
+    aiStop_http: 'The API returned an error', aiStop_error: 'The AI check failed',
   },
 };
 

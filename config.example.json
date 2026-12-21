@@ -13,6 +13,14 @@
   "ignore_re": "(@|\\.blend\\d+$|^~|_tmp)",
   "references": [],
   "reference_frame": null,
+  "ai": {
+    "enabled": true,
+    "key_env": "GEMINI_API_KEY",
+    "auto": false,
+    "max_calls_per_check": 8,
+    "max_calls_per_day": 40,
+    "threshold": 0.6
+  },
   "export": {
     "include_re": "",
     "exclude_re": "",

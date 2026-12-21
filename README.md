@@ -1,4 +1,7 @@
-# miru(見る) 0.1.0
+# miru(見る) 0.2.0
+
+> **人の判断と、第三の目。**
+> 作る AI は、自分の作った物を甘く見ます。だから目を分けます。かわいい・変だを決めるのは人の目。その前に、作っていない AI の目がひととおり見て、こわれた所を拾っておきます。
 
 Blender のキャラクターをブラウザで回して見て、気になる所を押して印を打ち、その印を AI にそのまま渡す道具です。
 
@@ -30,6 +33,7 @@ kikitoru(聞き取る)・omoidasu(思い出す)と並ぶ、「見る」の道具
 - **見てほしい所**: AI(や人)が `cli.py look-add` で「ここを見て」を書くと、画面の右に出ます。押すと、その版・向き・瞬きへ飛びます
 - **動いている手**: 作業している AI が `cli.py task-start` などで、今している事を書くと、画面の右に出ます
 - **手本の絵を重ねる**(任意): 正面や横の手本の絵を、同じ枠で重ねて比べられます
+- **AI の指摘**(任意・0.2.0): 作っていない AI(Gemini Decision 2)が、版をいくつかの向きから見て、網の穴・面の裏返り・ちらつき・飛び出し・テクスチャの伸び・浮いた部品・黒いしみ・左右のちがいを、はい/いいえで答えます。あやしい向きだけが右の欄に小さい絵つきで並び、押すとその向きへ回ります。鍵が無ければ欄は出ず、ほかは今まで通り動きます
 - 画面の字は日本語と英語。右上のボタンで切り替えます
 
 ## 要る物
@@ -277,8 +281,59 @@ python cli.py task-end $id "直した。版 v12 を見てください"
 - 髪や目の組み分けは、名前の正規表現だけです。名前の付け方が違うモデルでは、設定を直してください
 - 瞬きのドライバは、別の瞬きのキーに付いて動く物だけ、そのままにします。それ以外のドライバが付いたキーは、ドライバを止めて値を直に入れます
 - 大きな網(数十万頂点)は、書き出しと画面が重くなります。速さは確かめていません
-- 鯖は `127.0.0.1` だけで聞きます。ほかの PC からは見られません。外へ何も送りません
+- 鯖は `127.0.0.1` だけで聞きます。ほかの PC からは見られません。外へ送るのは「AI の指摘」を使った時の撮った絵と問いの文だけです(鍵が無ければ何も送りません)
 - 「消す」は消し去りません。`data/marks/deleted/` と `data/marks_deleted.jsonl` へ移します
+
+## AI の指摘(任意)
+
+人が見る前に、作っていない AI の目でひととおり見ておく欄です。決めるのは人です。AI の答えは「ここを先に見て」という指差しです。
+
+**使い方**
+
+1. Google AI Studio で Gemini API の鍵を作り、環境変数 `GEMINI_API_KEY` に置きます(設定ファイルには書きません。miru も鍵をファイル・ログ・ブラウザへ出しません)
+   - Windows: `setx GEMINI_API_KEY "<鍵>"` のあと、新しい端末で `python server.py`
+   - macOS / Linux: `export GEMINI_API_KEY="<鍵>"` してから `python server.py`
+2. 起こすとログに `ai check on` と出て、画面の右に「AI の指摘」の欄が出ます
+3. 「AI に見せる」を押すと、今の版を、模型の大きさから決めた向き(全体の正面・ななめ・横・後ろ・下、顔の組が在れば顔の寄り、無ければ真ん中の寄り)で撮り、1枚ごとに1回 Decision 2 に聞きます
+4. どれかの問いで「はい」の確からしさが `threshold` 以上だった絵だけが並びます。「この向きで見る」で、その向きと大きさへ回ります
+
+> **自分のキャラを送る前に**: Gemini API の無料の枠で送った絵や文は、Google の製品の改良に使われます(Google の公式の料金表の「製品の改善に使用」の欄)。人に見せたくないキャラは、有料の枠で使うか、この欄を使わないでください。送るのは撮った絵と問いの文だけで、`.blend` や網そのものは送りません。
+
+**設定**(`config.json` の `"ai"`。書かなければ下の既定)
+
+| 名前 | 既定 | 中身 |
+| :- | :- | :- |
+| `enabled` | `true` | `false` で、鍵が在っても欄を出しません |
+| `key_env` | `GEMINI_API_KEY` | 鍵を読む環境変数の名前 |
+| `model` | `gemini-decision-2` | 聞く型 |
+| `auto` | `false` | `true` で、まだ見せていない版を出した時に自分で見せます(送る事になるので既定は切) |
+| `max_calls_per_check` | 8 | 1回に聞く数(=撮る絵の数)の上限 |
+| `max_calls_per_day` | 40 | 1日に聞く数の上限(`data/ai/usage.json` で数えます) |
+| `threshold` | 0.6 | この確からしさ以上の「はい」を、あやしいとして出します |
+| `image_size` | 768 | 撮る絵の一辺(ブラウザの枠より大きくはなりません) |
+| `context` | 空 | 問いの前に足す一言(例: 「アニメ調の顔。頬の赤みは意図した物」) |
+| `questions` | 下の8問 | 問いの一覧。書くと既定と入れ替わります |
+
+既定の問いは `hole`(穴・破れ)・`inside_out`(面の裏返り)・`flicker`(重なってちらつく所)・`spike`(飛び出した網)・`texture`(テクスチャの伸び・つなぎ目)・`floating`(浮いた・貼りつけた部品)・`dark_stain`(影の黒いしみ)・`asymmetry`(左右のちがい、正面の絵だけ)です。中身は `ai_check.py` の `DEFAULT_QUESTIONS` にあります。足す・外すには、それを写して `questions` に書きます。
+
+```json
+"ai": {
+  "max_calls_per_check": 6,
+  "questions": [
+    { "key": "hole", "ja": "穴・破れ", "en": "Hole / tear",
+      "q": "Is there a hole or tear in the model's surface where the background shows through?",
+      "yes": "a hole is visible", "no": "the surface is closed" },
+    { "key": "collar", "ja": "襟の食い込み", "en": "Collar clipping", "tags": ["front", "three_quarter"],
+      "q": "Does the skin poke through the collar of the clothing?" , "yes": "skin pokes through", "no": "no poke-through" }
+  ]
+}
+```
+
+`tags` を書くと、その向きの絵にだけ聞きます(`whole`・`face`・`detail`・`front`・`three_quarter`・`side`・`back`・`above`・`below`)。1問に `"off": true` で外せます。
+
+**止まる時**: 鍵が通らない(401)・支払いや前払いの残りが無い(402)・権利が無い(403)・回数の枠を越えた(429)の時は、残りを聞かずに止まり、欄に一言だけ出します。1回・1日の上限に届いた時も同じです。記録は `data/ai/<版>/`(撮った絵と `result.json`)に残ります。
+
+**弱い所**: Decision は場所を返さないので、「この向きのどこか」までしか指せません。こわれが大きい絵では、ほかの問いまで「はい」に引っぱられる事があります。細い髪の毛の飛び出しのような小さい物は拾いにくいです。見落としも誤りもあります。
 
 ## ライセンス
 
@@ -288,7 +343,10 @@ MIT(作者 kageyama-ai)。同梱している three.js r181 も MIT です。出�
 
 ## English
 
-# miru 0.1.0
+# miru 0.2.0
+
+> **Human judgment, and a third eye.**
+> An AI that builds something tends to go easy on its own work, so miru keeps the eyes separate. You decide what is cute and what is off. Before you look, an AI that did not build the model takes a first pass and picks up what is broken.
 
 Turn your Blender character in the browser, click the spot that bothers you, and hand that mark to an AI as-is.
 
@@ -386,6 +444,22 @@ python cli.py task-end $id "Done, please check the new version"
 
 Add "when you are done, post what I should look at with `python cli.py look-add ...`" to your prompt, and the answer arrives on screen.
 
+### AI check (optional, new in 0.2.0)
+
+A second opinion from an AI that did not make the model. It renders the shown version from a few angles chosen from the model's size (whole model front / three-quarter / sides / back / below, plus face close-ups when a face group exists, otherwise closer views of the middle), asks Gemini Decision 2 one request per picture with yes/no questions, and lists only the angles where something looks broken, with a thumbnail. Click "View from here" to turn the model to that angle. You still make the call; the AI only points.
+
+1. Create a Gemini API key in Google AI Studio and put it in the `GEMINI_API_KEY` environment variable (not in the config file; miru never writes the key to disk, logs or the browser). Windows: `setx GEMINI_API_KEY "<key>"`, then start `python server.py` from a new terminal. macOS/Linux: `export GEMINI_API_KEY="<key>"`.
+2. The log says `ai check on` and an "AI check" panel appears on the right. Press "Show it to the AI".
+3. No key (or `"ai": {"enabled": false}`) means no panel and nothing is sent; everything else works as before.
+
+> **Before you send your own character**: on the free tier of the Gemini API, what you send is used to improve Google's products (see "Used to improve our products" on Google's official pricing page). Use a paid tier, or do not use this panel, for characters you do not want to share. Only the rendered pictures and the question text are sent, never the `.blend` or the mesh.
+
+Settings live under `"ai"` in `config.json`: `enabled` (true), `key_env` (`GEMINI_API_KEY`), `model` (`gemini-decision-2`), `auto` (false; when true, versions are sent automatically), `max_calls_per_check` (8), `max_calls_per_day` (40, counted in `data/ai/usage.json`), `threshold` (0.6), `image_size` (768), `context` (extra sentence before each question), `questions` (replaces the defaults; see `DEFAULT_QUESTIONS` in `ai_check.py` and the example in the Japanese section; `tags` limits a question to some views, `"off": true` disables one). The default questions cover holes/tears, inside-out faces, z-fighting, stray spikes, texture stretch/seams, floating or pasted-on parts, black stains, and left/right mismatch (front views only).
+
+On HTTP 401, 402, 403 or 429, and at the per-check or daily limit, miru stops without asking the rest and shows one line in the panel. Results are kept in `data/ai/<version>/`.
+
+Limits: Decision returns no location, so miru can only say "somewhere in this view". A badly broken picture can pull other questions to "yes" too. Tiny problems such as a few stray hair strands are easy to miss. It misses things and it is sometimes wrong.
+
 ### Settings
 
 See the table in the Japanese section; the keys are the same. In short: `watch` (folders/files), `blender`, `port`, `data_dir`, and under `export`: `include_re`/`exclude_re`, `face_re`/`eye_re`/`hair_re` (grouping by object and material names), `blink_shape_keys`, `blink_samples`, `disable_modifier_types` (default `SUBSURF`, `MULTIRES`, so vertex numbers match your mesh), `bake_vertex_colors` (bake node-only colours into vertex colours, off by default). Optional `references` + `reference_frame` for the overlay.
@@ -400,7 +474,7 @@ See the table in the Japanese section; the keys are the same. In short: `watch` 
 - Hair/eye grouping is by name patterns only
 - Blink drivers: a driver that follows another blink key is kept; any other driver on a blink key is muted and the value is set directly
 - Very large meshes are slow; performance is not measured
-- The server listens on `127.0.0.1` only and sends nothing out
+- The server listens on `127.0.0.1` only. The only thing sent out is the AI check (rendered pictures and question text), and only when a key is set and you use it
 - "Delete" moves the mark to `data/marks/deleted/` and `data/marks_deleted.jsonl`
 
 ### License

@@ -210,7 +210,7 @@ async function loadTemplate(id) {
     });
     const box = faceBox.isEmpty() ? allBox : faceBox;
     const size = allBox.isEmpty() ? 1 : allBox.getSize(new THREE.Vector3()).length();
-    return { root, matInfo, box, size };
+    return { root, matInfo, box, size, all: allBox, hasFace: !faceBox.isEmpty() };
   })();
   templates.set(id, p);
   p.catch(() => templates.delete(id));
@@ -273,10 +273,9 @@ function applyLook(slot) {
 }
 
 // ---------- drawing ----------
-function placeLights(slot) {
-  const tgt = controls.target;
-  const fwd = camera.position.clone().sub(tgt).normalize();
-  const right = new THREE.Vector3().crossVectors(camera.up, fwd).normalize();
+function placeLights(slot, cam = camera, tgt = controls.target) {
+  const fwd = cam.position.clone().sub(tgt).normalize();
+  const right = new THREE.Vector3().crossVectors(cam.up, fwd).normalize();
   const up = new THREE.Vector3().crossVectors(fwd, right).normalize();
   slot.key.position.copy(tgt).add(fwd.clone().add(right.clone().multiplyScalar(-0.9)).add(up.clone().multiplyScalar(0.7)));
   slot.key.target.position.copy(tgt);
@@ -681,7 +680,7 @@ $('selBg').onchange = () => { S.bg = $('selBg').value; requestRender(); };
 S.bg = $('selBg').value;
 
 // Handle for automated checks.
-window.miru = { S, setView, setOrtho, pick, getView, MAIN, CMP, renderNow, showMain, markForAI };
+window.miru = { S, setView, setOrtho, pick, getView, MAIN, CMP, renderNow, showMain, markForAI, aiViews, aiShoot };
 
 resize();
 loop();
@@ -792,4 +791,155 @@ function yoseNaosu() {
   const mv = right.multiplyScalar(nx * asp * d).add(up.multiplyScalar(ny * d));
   YOSE.busy = true; camera.position.add(mv); controls.target.add(mv); controls.update(); YOSE.busy = false;
   YOSE.h = viewHalfHeightAtTarget(); requestRender();
+}
+
+// ---------- AI check (optional; shown only when the server has an API key) ----------
+// The viewer renders the shown version from a few angles; the server asks Gemini Decision 2
+// yes/no questions about each picture and keeps the pictures where something looks broken.
+const AI = { st: null, res: null, busy: false, autoDone: new Set(), timer: 0 };
+const AI_BG = '#808080'; // neutral grey: holes show on dark parts and on light parts
+
+// Angles come from the model's own bounding boxes. Order = priority (the call limit cuts from the end).
+async function aiViews(id) {
+  const tm = await loadTemplate(id);
+  const all = tm.all.isEmpty() ? tm.box : tm.all;
+  const c = all.getCenter(new THREE.Vector3()).toArray(), sz = all.getSize(new THREE.Vector3());
+  const wh = Math.max(sz.x, sz.y, sz.z) / 2 * 1.12;
+  const W = (name, az, el, tags, ja, en) => ({ name, tags: ['whole', ...tags], label: en, label_ja: ja, view: { az, el, ortho: true, half_h_m: +wh.toFixed(5), target_gl: c } });
+  const whole = [
+    W('whole_front', 0, 0, ['front'], '全体・正面', 'whole model, front'),
+    W('whole_l35', 35, 10, ['three_quarter'], '全体・左ななめ', 'whole model, three-quarter from its left'),
+    W('whole_r35', -35, 10, ['three_quarter'], '全体・右ななめ', 'whole model, three-quarter from its right'),
+    W('whole_l90', 90, 0, ['side'], '全体・左', 'whole model, left side'),
+    W('whole_r90', -90, 0, ['side'], '全体・右', 'whole model, right side'),
+    W('whole_back', 180, 0, ['back'], '全体・後ろ', 'whole model, back'),
+    W('whole_above', 0, 55, ['above'], '全体・上から', 'whole model, from above'),
+    W('whole_below', 0, -40, ['below'], '全体・下から', 'whole model, from below'),
+  ];
+  const fb = tm.box;
+  const fsz = fb.getSize(new THREE.Vector3());
+  // A close-up only when a face/head group exists and is clearly smaller than the whole model.
+  if (!tm.hasFace || Math.max(fsz.x, fsz.y) > 0.7 * Math.max(sz.x, sz.y)) {
+    // No separate face: add closer views of the middle of the face group (or of the whole model).
+    const dc = (tm.hasFace ? fb : all).getCenter(new THREE.Vector3()).toArray();
+    const D = (name, az, el, tags, ja, en) => ({ name, tags: ['detail', ...tags], label: en, label_ja: ja, view: { az, el, ortho: true, half_h_m: +(wh * 0.5).toFixed(5), target_gl: dc } });
+    const det = [
+      D('detail_front', 0, 0, ['front'], '寄り・正面', 'closer view of the middle, front'),
+      D('detail_l35', 35, 5, ['three_quarter'], '寄り・左ななめ', 'closer view of the middle, three-quarter from its left'),
+      D('detail_r35', -35, 5, ['three_quarter'], '寄り・右ななめ', 'closer view of the middle, three-quarter from its right'),
+    ];
+    return [whole[0], det[0], whole[1], whole[2], whole[3], whole[4], whole[5], whole[7], det[1], det[2], whole[6]];
+  }
+  const fc = fb.getCenter(new THREE.Vector3()).toArray();
+  const fh = Math.max(fsz.x, fsz.y, fsz.z) / 2 * 1.15;
+  const F = (name, az, el, tags, ja, en) => ({ name, tags: ['face', ...tags], label: en, label_ja: ja, view: { az, el, ortho: true, half_h_m: +fh.toFixed(5), target_gl: fc } });
+  const face = [
+    F('face_front', 0, 0, ['front'], '顔・正面', 'close-up of the face, front'),
+    F('face_l35', 35, 5, ['three_quarter'], '顔・左ななめ', 'close-up of the face, three-quarter from its left'),
+    F('face_r35', -35, 5, ['three_quarter'], '顔・右ななめ', 'close-up of the face, three-quarter from its right'),
+    F('face_l90', 90, 0, ['side'], '顔・左', 'close-up of the head, left side'),
+    F('face_r90', -90, 0, ['side'], '顔・右', 'close-up of the head, right side'),
+    F('face_below', 0, -30, ['below'], '顔・下から', 'close-up of the face, from below'),
+  ];
+  return [face[0], whole[0], face[1], face[2], face[3], face[4], whole[5], face[5], whole[1], whole[2], whole[3], whole[4], whole[6], whole[7]];
+}
+
+// Render one view of the main model into a square picture, off the user's own camera.
+function aiShoot(v, size) {
+  const pr = renderer.getPixelRatio();
+  const css = Math.floor(Math.min(size / pr, canvas.clientWidth, canvas.clientHeight));
+  const h = v.view.half_h_m, tgt = new THREE.Vector3().fromArray(v.view.target_gl), sc = S.scale || 1;
+  const cam = new THREE.OrthographicCamera(-h, h, h, -h, -sc * 50, sc * 50);
+  const az = v.view.az * D2R, el = v.view.el * D2R;
+  cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(Math.max(1, sc * 2)).add(tgt);
+  cam.up.set(0, 1, 0); cam.lookAt(tgt); cam.updateProjectionMatrix();
+  placeLights(MAIN, cam, tgt);
+  renderer.setScissorTest(true);
+  renderer.setViewport(0, 0, css, css); renderer.setScissor(0, 0, css, css);
+  renderer.setClearColor(new THREE.Color(AI_BG), 1);
+  renderer.render(MAIN.sc, cam);
+  renderer.setScissorTest(false);
+  const px = Math.round(css * pr);
+  const out = document.createElement('canvas'); out.width = out.height = px;
+  out.getContext('2d').drawImage(canvas, 0, canvas.height - px, px, px, 0, 0, px, px);
+  return out.toDataURL('image/jpeg', 0.9);
+}
+
+async function aiRun() {
+  if (!AI.st || !AI.st.enabled || AI.busy || !MAIN.root || !MAIN.id) return;
+  AI.busy = true; aiRender();
+  const id = MAIN.id;
+  try {
+    const views = (await aiViews(id)).slice(0, Math.max(1, AI.st.max_calls));
+    const keep = { hair: S.hair, gray: S.gray, blink: S.blink };
+    S.hair = true; S.gray = false; S.blink = 0; applyLook(MAIN);
+    MAIN.marks.visible = false;
+    const shots = views.map((v) => ({ ...v, label: v.label, image: aiShoot(v, AI.st.image_size) }));
+    MAIN.marks.visible = true;
+    Object.assign(S, keep); applyLook(MAIN); requestRender();
+    const r = await fetch('/api/ai/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: id, shots }) }).then((x) => x.json());
+    if (r.error === 'day_limit') setStatus(t('aiStop_day_limit'));
+    else if (r.error && r.error !== 'running') setStatus(t('aiFail'));
+  } catch (e) { setStatus(t('aiFail')); }
+  AI.busy = false;
+  await aiLoad();
+}
+
+async function aiLoad() {
+  clearTimeout(AI.timer);
+  if (!AI.st || !AI.st.enabled || !S.mainId) { aiRender(); return; }
+  const id = S.mainId;
+  try { AI.res = (await fetch('/api/ai/result?v=' + encodeURIComponent(id)).then((x) => x.json())).result; } catch (e) { AI.res = null; }
+  if (id !== S.mainId) return;
+  aiRender();
+  if (AI.res && AI.res.state === 'running') AI.timer = setTimeout(aiLoad, 2500);
+  else if (!AI.res && AI.st.auto && !AI.autoDone.has(id) && MAIN.id === id && MAIN.root) { AI.autoDone.add(id); aiRun(); }
+}
+
+const aiQ = (k) => { const q = AI.st.questions.find((x) => x.key === k); return q ? (q[LANG_AI] || q.en || k) : k; };
+const LANG_AI = document.documentElement.lang === 'ja' ? 'ja' : 'en';
+function aiRender() {
+  const on = !!(AI.st && AI.st.enabled);
+  $('aiH').style.display = on ? '' : 'none';
+  $('ai').style.display = on ? '' : 'none';
+  if (!on) return;
+  const r = AI.res && AI.res.version === S.mainId ? AI.res : null;
+  let head = `<div class="row"><button id="aiGo"${AI.busy || (r && r.state === 'running') ? ' disabled' : ''}>${r ? t('aiAgain') : t('aiRun')}</button>`;
+  let body = '';
+  if (AI.busy) head += `<span class="m">${t('aiShooting')}</span>`;
+  else if (r && r.state === 'running') head += `<span class="m">${t('aiRunning', { n: r.calls, m: r.planned })}</span>`;
+  else if (r) {
+    const flagged = r.shots.filter((s) => s.hits.length);
+    head += `<span class="m">${t('aiSummary', { n: r.shots.length, k: flagged.length })}</span>`;
+    body = flagged.map((s) => `<div class="mk ai-row"><img src="/ai/${encodeURIComponent(r.dir)}/${encodeURIComponent(s.image)}" data-big="1" alt="">
+      <div class="t"><div class="n">${esc(LANG_AI === 'ja' ? (aiLabelJa(s.name) || s.label) : s.label)}</div>
+      <div>${s.hits.map((h) => `${esc(aiQ(h.key))} <span class="m">${Math.round(h.p * 100)}%</span>`).join('<br>')}</div>
+      <div class="row"><button data-ai="${esc(s.name)}" class="on">${t('goView')}</button></div></div></div>`).join('');
+    if (!flagged.length && r.shots.length) body = `<div class="m">${t('aiNone')}</div>`;
+  } else head += `<span class="m">${t('aiIdle')}</span>`;
+  if (r && r.stop) body = `<div class="aistop">${esc(t('aiStop_' + r.stop.kind) || r.stop.kind)}</div>` + body;
+  const html = head + '</div>' + body;
+  if ($('ai').dataset.h !== html) { $('ai').innerHTML = html; $('ai').dataset.h = html; }
+}
+const AI_JA = { whole_front: '全体・正面', whole_l35: '全体・左ななめ', whole_r35: '全体・右ななめ', whole_l90: '全体・左', whole_r90: '全体・右', whole_back: '全体・後ろ', whole_above: '全体・上から', whole_below: '全体・下から', face_front: '顔・正面', face_l35: '顔・左ななめ', face_r35: '顔・右ななめ', face_l90: '顔・左', face_r90: '顔・右', face_below: '顔・下から', detail_front: '寄り・正面', detail_l35: '寄り・左ななめ', detail_r35: '寄り・右ななめ' };
+function aiLabelJa(n) { return AI_JA[n]; }
+
+$('ai').addEventListener('click', async (e) => {
+  if (e.target.id === 'aiGo') { aiRun(); return; }
+  const im = e.target.closest('img[data-big]'); if (im) { $('modalImg').src = im.src; $('modal').style.display = 'block'; return; }
+  const b = e.target.closest('button[data-ai]'); if (!b || !AI.res) return;
+  const s = AI.res.shots.find((x) => x.name === b.dataset.ai); if (!s) return;
+  if (AI.res.version !== MAIN.id) { $('auto').checked = false; await showMain(AI.res.version); }
+  if (!S.hair) $('bHair').click();
+  if (S.gray) $('bGray').click();
+  if (S.blink) setBlink(0);
+  setView(s.view.az, s.view.el, { ortho: true, half_h_m: s.view.half_h_m, target: s.view.target_gl });
+});
+
+try { AI.st = await fetch('/api/ai/status').then((x) => x.json()); } catch (e) { AI.st = null; }
+{
+  let lastId = null;
+  const tick = () => { if (S.mainId !== lastId && MAIN.id === S.mainId && MAIN.root) { lastId = S.mainId; aiLoad(); } };
+  if (AI.st && AI.st.enabled) setInterval(tick, 1000);
+  aiRender();
 }

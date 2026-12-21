@@ -58,6 +58,10 @@
   #pop .row { display:flex; gap:6px; margin-top:6px; justify-content:flex-end; }
   #modal { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; z-index:10; overflow:auto; cursor:zoom-out; }
   #modal img { display:block; margin:auto; max-width:none; width:100%; }
+  #ai { max-height:42%; flex:none; overflow:auto; padding:0 10px 6px; }
+  #ai > .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #ai .ai-row { border-color:#8a5cd6; }
+  #ai .aistop { color:var(--warn); font-size:14px; margin:6px 0; }
   #blinkv { width:3em; display:inline-block; text-align:right; }
   input[type=range] { width:110px; }
 </style>
@@ -112,6 +116,8 @@
       <div id="refbtns"></div>
       <div id="refbox"><img id="refimg" alt=""><div id="reflabel"></div></div>
     </div>
+    <h3 id="aiH" style="display:none;color:#c9a2ff" data-i18n="aiTitle"></h3>
+    <div id="ai" style="display:none"></div>
     <h3 id="lookH" style="display:none;color:#ffd400" data-i18n="look"></h3>
     <div id="look"></div>
     <h3><span data-i18n="marks"></span> <label style="font-size:13px;color:#9aa7b4;font-weight:normal"><input type="checkbox" id="allMarks"> <span data-i18n="otherMarks"></span></label></h3>
