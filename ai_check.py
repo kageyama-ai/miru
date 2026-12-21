@@ -1,4 +1,4 @@
-# miru "AI check" (optional): the viewer renders the model from a few angles,
+# miru3D "AI check" (optional): the viewer renders the model from a few angles,
 # this module asks Gemini Decision 2 yes/no questions about each picture, and keeps
 # only the pictures where something looks broken. Standard library only (urllib).
 #

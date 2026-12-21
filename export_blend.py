@@ -1,4 +1,4 @@
-# miru exporter: open a .blend read-only in Blender (background) and write the
+# miru3D exporter: open a .blend read-only in Blender (background) and write the
 # visible meshes as glTF (model.gltf + model.bin + shared textures) for the viewer.
 #
 #   blender -b --factory-startup <src.blend> --python export_blend.py -- <out_dir> <tex_dir> [config.json]
@@ -576,7 +576,7 @@ for o in objs:
                         "clicked vertex numbers refer to the evaluated mesh")
 
 gltf = {
-    "asset": {"version": "2.0", "generator": "miru 0.1.0 export_blend.py"},
+    "asset": {"version": "2.0", "generator": "miru3D 0.2.0 export_blend.py"},
     "extensionsUsed": ["KHR_materials_unlit"],
     "scene": 0,
     "scenes": [{"nodes": list(range(len(nodes)))}],

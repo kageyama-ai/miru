@@ -1,4 +1,4 @@
-# miru(見る) 0.2.0
+# miru3D(見る) 0.2.0
 
 > **人の判断と、第三の目。**
 > 作る AI は、自分の作った物を甘く見ます。だから目を分けます。かわいい・変だを決めるのは人の目。その前に、作っていない AI の目がひととおり見て、こわれた所を拾っておきます。
@@ -7,16 +7,16 @@ Blender のキャラクターをブラウザで回して見て、気になる所
 
 kikitoru(聞き取る)・omoidasu(思い出す)と並ぶ、「見る」の道具です。
 
-3D のアバターを AI に直してもらう時、いちばん時間が溶けるのは「どこの事か」が伝わらない所です。「右目の目尻の、閉じた時に少し浮く所」と言葉で書いても、AI はどのオブジェクトの、どの頂点かを知りません。miru では、その所を押すだけで、オブジェクト名・頂点番号・座標・向き・瞬きの値・ひとこと・画面の絵が、1つの JSON になります。それを Claude Code や Codex への頼みに貼れば、AI は Blender の中の同じ所を指せます。
+3D のアバターを AI に直してもらう時、いちばん時間が溶けるのは「どこの事か」が伝わらない所です。「右目の目尻の、閉じた時に少し浮く所」と言葉で書いても、AI はどのオブジェクトの、どの頂点かを知りません。miru3D では、その所を押すだけで、オブジェクト名・頂点番号・座標・向き・瞬きの値・ひとこと・画面の絵が、1つの JSON になります。それを Claude Code や Codex への頼みに貼れば、AI は Blender の中の同じ所を指せます。
 
 [English](#english) is at the bottom.
 
-> **作ったばかりの最初の版です。** 作者の手元の1つのモデルでしか使い込んでいません。動かない所・分かりにくい所があれば、[Issue](https://github.com/kageyama-ai/miru/issues) で教えてください。
+> **作ったばかりの最初の版です。** 作者の手元の1つのモデルでしか使い込んでいません。動かない所・分かりにくい所があれば、[Issue](https://github.com/kageyama-ai/miru3d/issues) で教えてください。
 
-<!-- 画面の絵の置き場: docs/images/ (例: ![miru の画面](docs/images/screen.png)) -->
+<!-- 画面の絵の置き場: docs/images/ (例: ![miru3D の画面](docs/images/screen.png)) -->
 
 ```
-あなたの .blend を保存 ─> miru が見張っていて Blender(裏で)で書き出す ─> ブラウザに出る
+あなたの .blend を保存 ─> miru3D が見張っていて Blender(裏で)で書き出す ─> ブラウザに出る
                                                                          │ 回す・並べる・瞬きを動かす
                                                                          ▼
           AI への頼みに貼る <─ 「AI 用にコピー」 <─ 印(JSON + 絵)が残る <─ 気になる所を押す
@@ -49,7 +49,7 @@ kikitoru(聞き取る)・omoidasu(思い出す)と並ぶ、「見る」の道具
 Claude Code に、これを貼ります。
 
 ```
-https://github.com/kageyama-ai/miru を clone して、README の「動かし方」の通りに、見本の .blend を作って miru を起こしてください。
+https://github.com/kageyama-ai/miru3d を clone して、README の「動かし方」の通りに、見本の .blend を作って miru3D を起こしてください。
 起こしたら、ブラウザで http://127.0.0.1:5899/ を開き、見本の頭が出る所まで確かめてください。
 そのあと、config.example.json を config.json に写し、watch に私の .blend の在りかを足してください(在りかは私に聞いてください)。
 ```
@@ -57,8 +57,8 @@ https://github.com/kageyama-ai/miru を clone して、README の「動かし方
 ## 動かし方
 
 ```bash
-git clone https://github.com/kageyama-ai/miru
-cd miru
+git clone https://github.com/kageyama-ai/miru3d
+cd miru3d
 
 # 1. 見本の .blend を作る(Blender に標準で在る Suzanne に、瞬きのシェイプキーを足した物)
 blender -b --factory-startup --python examples/make_sample.py -- examples/sample/suzanne_blink.blend
@@ -143,7 +143,7 @@ cp config.example.json config.json
 
 ### Claude のデスクトップアプリで使う時
 
-作者は、会話の横の内蔵ブラウザで miru を開いています。印を打ったら、その場で「印を打ったよ」と言うだけで、AI が `data/marks.jsonl` と絵を読みに行けます。画面の絵に手で線や字を描き込んで会話へ送る事も出来るので、「ここからここまで」のような広い話は、描いて渡す方が早い時もあります。
+作者は、会話の横の内蔵ブラウザで miru3D を開いています。印を打ったら、その場で「印を打ったよ」と言うだけで、AI が `data/marks.jsonl` と絵を読みに行けます。画面の絵に手で線や字を描き込んで会話へ送る事も出来るので、「ここからここまで」のような広い話は、描いて渡す方が早い時もあります。
 
 ## 印1つは、こういう JSON です
 
@@ -167,7 +167,7 @@ cp config.example.json config.json
  "hair": true,
  "gray": false,
  "note": "あごの先がとがりすぎ",
- "image": "D:\\miru\\data\\marks\\20261219_193557_0ea0.jpg"
+ "image": "D:\\miru3d\\data\\marks\\20261219_193557_0ea0.jpg"
 }
 ```
 
@@ -179,7 +179,7 @@ cp config.example.json config.json
 | `normal_blender` | 押した面の向き(世界座標) |
 | `view` | 見ていた向き。`az` = 左右の角度(0 が正面、+ がモデルの左 = Blender の +X 側)、`el` = 上下の角度、`half_h_m` = 見えていた縦の半分(m) |
 | `blink` | その時の瞬きの値(0 開き 〜 1 閉じ) |
-| `material`・`group` | 材質の名前と、miru が分けた組(`face`・`eye`・`hair`・`other`) |
+| `material`・`group` | 材質の名前と、miru3D が分けた組(`face`・`eye`・`hair`・`other`) |
 | `version_src` | 書き出しの元の `.blend` |
 | `image` | 印を打った時の画面の絵 |
 
@@ -196,7 +196,7 @@ cp config.example.json config.json
 ```json
 { ...上の JSON... }
 ```
-画面の絵: D:\miru\data\marks\20261219_193557_0ea0.jpg
+画面の絵: D:\miru3d\data\marks\20261219_193557_0ea0.jpg
 
 瞬き 1 の時に、この頂点のまわりが下まぶたから浮いています。Blink のシェイプキーで、この辺りを 1mm 下げてください。
 ````
@@ -290,7 +290,7 @@ python cli.py task-end $id "直した。版 v12 を見てください"
 
 **使い方**
 
-1. Google AI Studio で Gemini API の鍵を作り、環境変数 `GEMINI_API_KEY` に置きます(設定ファイルには書きません。miru も鍵をファイル・ログ・ブラウザへ出しません)
+1. Google AI Studio で Gemini API の鍵を作り、環境変数 `GEMINI_API_KEY` に置きます(設定ファイルには書きません。miru3D も鍵をファイル・ログ・ブラウザへ出しません)
    - Windows: `setx GEMINI_API_KEY "<鍵>"` のあと、新しい端末で `python server.py`
    - macOS / Linux: `export GEMINI_API_KEY="<鍵>"` してから `python server.py`
 2. 起こすとログに `ai check on` と出て、画面の右に「AI の指摘」の欄が出ます
@@ -343,18 +343,18 @@ MIT(作者 kageyama-ai)。同梱している three.js r181 も MIT です。出�
 
 ## English
 
-# miru 0.2.0
+# miru3D 0.2.0
 
 > **Human judgment, and a third eye.**
-> An AI that builds something tends to go easy on its own work, so miru keeps the eyes separate. You decide what is cute and what is off. Before you look, an AI that did not build the model takes a first pass and picks up what is broken.
+> An AI that builds something tends to go easy on its own work, so miru3D keeps the eyes separate. You decide what is cute and what is off. Before you look, an AI that did not build the model takes a first pass and picks up what is broken.
 
 Turn your Blender character in the browser, click the spot that bothers you, and hand that mark to an AI as-is.
 
 A sibling of kikitoru ("to hear") and omoidasu ("to remember"): this one is "to look".
 
-When you ask an AI to fix a 3D avatar, most of the time is lost on *where*. "The outer corner of the right eye, where it lifts a little when closed" means nothing to an AI that does not know which object or vertex you mean. In miru you click that spot, and you get one JSON with the object name, vertex index, coordinates, view angle, blink value, your comment and a screenshot. Paste it into Claude Code or Codex and the AI can point at the same place inside Blender.
+When you ask an AI to fix a 3D avatar, most of the time is lost on *where*. "The outer corner of the right eye, where it lifts a little when closed" means nothing to an AI that does not know which object or vertex you mean. In miru3D you click that spot, and you get one JSON with the object name, vertex index, coordinates, view angle, blink value, your comment and a screenshot. Paste it into Claude Code or Codex and the AI can point at the same place inside Blender.
 
-> **This is the very first version.** It has only been used in earnest on one model on the author's machine. If something does not work or is hard to understand, please tell me in an [Issue](https://github.com/kageyama-ai/miru/issues).
+> **This is the very first version.** It has only been used in earnest on one model on the author's machine. If something does not work or is hard to understand, please tell me in an [Issue](https://github.com/kageyama-ai/miru3d/issues).
 
 ### What it does
 
@@ -382,7 +382,7 @@ Only tested on Windows 11 (macOS and Linux are untested).
 Paste this into Claude Code:
 
 ```
-Clone https://github.com/kageyama-ai/miru, build the sample .blend and start miru as in the README "Run" section.
+Clone https://github.com/kageyama-ai/miru3d, build the sample .blend and start miru3D as in the README "Run" section.
 Then open http://127.0.0.1:5899/ in a browser and check that the sample head appears.
 After that, copy config.example.json to config.json and add my .blend to "watch" (ask me for the path).
 ```
@@ -390,8 +390,8 @@ After that, copy config.example.json to config.json and add my .blend to "watch"
 ### Run
 
 ```bash
-git clone https://github.com/kageyama-ai/miru
-cd miru
+git clone https://github.com/kageyama-ai/miru3d
+cd miru3d
 blender -b --factory-startup --python examples/make_sample.py -- examples/sample/suzanne_blink.blend
 python server.py
 ```
@@ -422,7 +422,7 @@ The bottom-left shows the current yaw/pitch and the visible height in cm; marks 
 - **Save image**: saves the current view to `data/marks/` without a mark
 - **Overlay**: appears when reference pictures are configured; overlays the picture closest to the current angle in the same frame, with an opacity slider. Use Front + Ortho for a clean outline comparison
 
-In the Claude desktop app the author keeps miru open in the built-in browser pane next to the conversation: drop a mark, say "I marked it", and the AI reads `data/marks.jsonl` and the screenshot.
+In the Claude desktop app the author keeps miru3D open in the built-in browser pane next to the conversation: drop a mark, say "I marked it", and the AI reads `data/marks.jsonl` and the screenshot.
 
 ### One mark
 
@@ -448,7 +448,7 @@ Add "when you are done, post what I should look at with `python cli.py look-add 
 
 A second opinion from an AI that did not make the model. It renders the shown version from a few angles chosen from the model's size (whole model front / three-quarter / sides / back / below, plus face close-ups when a face group exists, otherwise closer views of the middle), asks Gemini Decision 2 one request per picture with yes/no questions, and lists only the angles where something looks broken, with a thumbnail. Click "View from here" to turn the model to that angle. You still make the call; the AI only points.
 
-1. Create a Gemini API key in Google AI Studio and put it in the `GEMINI_API_KEY` environment variable (not in the config file; miru never writes the key to disk, logs or the browser). Windows: `setx GEMINI_API_KEY "<key>"`, then start `python server.py` from a new terminal. macOS/Linux: `export GEMINI_API_KEY="<key>"`.
+1. Create a Gemini API key in Google AI Studio and put it in the `GEMINI_API_KEY` environment variable (not in the config file; miru3D never writes the key to disk, logs or the browser). Windows: `setx GEMINI_API_KEY "<key>"`, then start `python server.py` from a new terminal. macOS/Linux: `export GEMINI_API_KEY="<key>"`.
 2. The log says `ai check on` and an "AI check" panel appears on the right. Press "Show it to the AI".
 3. No key (or `"ai": {"enabled": false}`) means no panel and nothing is sent; everything else works as before.
 
@@ -456,9 +456,9 @@ A second opinion from an AI that did not make the model. It renders the shown ve
 
 Settings live under `"ai"` in `config.json`: `enabled` (true), `key_env` (`GEMINI_API_KEY`), `model` (`gemini-decision-2`), `auto` (false; when true, versions are sent automatically), `max_calls_per_check` (8), `max_calls_per_day` (40, counted in `data/ai/usage.json`), `threshold` (0.6), `image_size` (768), `context` (extra sentence before each question), `questions` (replaces the defaults; see `DEFAULT_QUESTIONS` in `ai_check.py` and the example in the Japanese section; `tags` limits a question to some views, `"off": true` disables one). The default questions cover holes/tears, inside-out faces, z-fighting, stray spikes, texture stretch/seams, floating or pasted-on parts, black stains, and left/right mismatch (front views only).
 
-On HTTP 401, 402, 403 or 429, and at the per-check or daily limit, miru stops without asking the rest and shows one line in the panel. Results are kept in `data/ai/<version>/`.
+On HTTP 401, 402, 403 or 429, and at the per-check or daily limit, miru3D stops without asking the rest and shows one line in the panel. Results are kept in `data/ai/<version>/`.
 
-Limits: Decision returns no location, so miru can only say "somewhere in this view". A badly broken picture can pull other questions to "yes" too. Tiny problems such as a few stray hair strands are easy to miss. It misses things and it is sometimes wrong.
+Limits: Decision returns no location, so miru3D can only say "somewhere in this view". A badly broken picture can pull other questions to "yes" too. Tiny problems such as a few stray hair strands are easy to miss. It misses things and it is sometimes wrong.
 
 ### Settings
 
@@ -468,7 +468,7 @@ See the table in the Japanese section; the keys are the same. In short: `watch` 
 
 - Tested only on Windows 11, Blender 5.3 and the Claude desktop app's built-in browser (Chromium-based)
 - **Vertex numbers**: modifiers that change the vertex count are switched off before export. If another modifier (e.g. Mirror) still changes it, numbers refer to the evaluated mesh and the mark says `vertex_is_original: false`
-- **Colours are approximate**: miru follows the node tree to one base-colour image. No lighting, shading or toon effects (flat unlit colour). Node-only materials are grey unless baked
+- **Colours are approximate**: miru3D follows the node tree to one base-colour image. No lighting, shading or toon effects (flat unlit colour). Node-only materials are grey unless baked
 - Transparency is alpha cut-out only; no proper blending
 - **Front is Blender's -Y side.** Models facing +Y show their back on "Front"
 - Hair/eye grouping is by name patterns only

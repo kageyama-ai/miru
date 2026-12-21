@@ -1,4 +1,4 @@
-"""miru command line: print marks for an AI, and fill the two side panels.
+"""miru3D command line: print marks for an AI, and fill the two side panels.
 
 Marks (what you clicked in the viewer):
   python cli.py marks [--last N] [--version TEXT]    print marks as JSON lines (image paths made absolute)

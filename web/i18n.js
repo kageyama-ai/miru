@@ -1,7 +1,7 @@
 // All on-screen text in one place. Add a language by adding a table with the same keys.
 export const STR = {
   ja: {
-    title: 'miru — 回して見て、印を打つ',
+    title: 'miru3D — 回して見て、印を打つ',
     version: '版', latest: 'いつも最新', compare: '並べる', none: 'なし', prev: '前の版',
     front: '正面', left: '左', right: '右', below: '下から',
     ortho: '正投影', hair: '髪', gray: '灰の形', mark: '印を付ける', snap: '絵を残す', snapTip: '今の画面の絵を data/marks/ へ残す',
@@ -33,7 +33,7 @@ export const STR = {
     aiStop_http: 'AI の返事がエラーでした', aiStop_error: 'AI に聞く途中で失敗しました',
   },
   en: {
-    title: 'miru — turn it, look, mark it',
+    title: 'miru3D — turn it, look, mark it',
     version: 'Version', latest: 'Follow latest', compare: 'Compare', none: 'none', prev: 'previous',
     front: 'Front', left: 'L', right: 'R', below: 'Below',
     ortho: 'Ortho', hair: 'Hair', gray: 'Clay', mark: 'Marking', snap: 'Save image', snapTip: 'Save the current view to data/marks/',

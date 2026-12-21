@@ -1,4 +1,4 @@
-# Builds a small sample .blend from Blender's own primitives, to try miru end to end.
+# Builds a small sample .blend from Blender's own primitives, to try miru3D end to end.
 #
 #   blender -b --factory-startup --python examples/make_sample.py -- examples/sample/suzanne_blink.blend
 #

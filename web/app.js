@@ -1,4 +1,4 @@
-// miru viewer: turn the exported model, compare versions, overlay references, click to leave marks.
+// miru3D viewer: turn the exported model, compare versions, overlay references, click to leave marks.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';

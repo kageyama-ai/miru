@@ -19,5 +19,5 @@ point the `importmap` in `web/index.html` at the same r181 files.
 
 ## Blender and Python
 
-Blender and Python are not bundled. miru runs your own Blender (GPL) as a separate
+Blender and Python are not bundled. miru3D runs your own Blender (GPL) as a separate
 process; it does not link to it. The exporter uses NumPy, which ships with Blender.

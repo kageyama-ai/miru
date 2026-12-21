@@ -1,4 +1,4 @@
-# miru server: serves the viewer, exports watched .blend files with Blender,
+# miru3D server: serves the viewer, exports watched .blend files with Blender,
 # and stores the marks you click. Listens on 127.0.0.1 only.
 #
 #   python server.py [--port N] [--config path] [--watch path ...]
@@ -12,8 +12,8 @@ VERSION = "0.2.0"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(ROOT, "web")
 
-ap = argparse.ArgumentParser(description="miru " + VERSION + ": look at a .blend in the browser and leave marks for an AI")
-ap.add_argument("--version", action="version", version="miru " + VERSION)
+ap = argparse.ArgumentParser(description="miru3D " + VERSION + ": look at a .blend in the browser and leave marks for an AI")
+ap.add_argument("--version", action="version", version="miru3D " + VERSION)
 ap.add_argument("--port", type=int, default=None)
 ap.add_argument("--config", default=None, help="config file (default: config.json, else config.example.json)")
 ap.add_argument("--watch", action="append", default=[], help=".blend file or folder to watch (repeatable)")
@@ -489,7 +489,7 @@ def main():
         log("watch", rel(w["path"]), "" if os.path.exists(rel(w["path"])) else "(does not exist yet)")
     threading.Thread(target=watcher, daemon=True).start()
     threading.Thread(target=exporter, daemon=True).start()
-    log(f"miru {VERSION} http://127.0.0.1:{port}/  pid={os.getpid()}")
+    log(f"miru3D {VERSION} http://127.0.0.1:{port}/  pid={os.getpid()}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
