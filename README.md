@@ -13,6 +13,8 @@ kikitoru(聞き取る)・omoidasu(思い出す)と並ぶ、「見る」の道具
 
 > **作ったばかりの最初の版です。** 作者の手元の1つのモデルでしか使い込んでいません。動かない所・分かりにくい所があれば、[Issue](https://github.com/kageyama-ai/miru3d/issues) で教えてください。
 
+![miru3D で頭を回して、目を閉じさせて、印を打つ様子](docs/images/demo.gif)
+
 ![miru3D の画面。頭を回して、気になる所に印を3つ打った所](docs/images/screen.png)
 
 *回して、押して、ひとこと。右の欄に印が並び、「AI 用にコピー」で AI に渡せます。*
@@ -359,6 +361,8 @@ A sibling of kikitoru ("to hear") and omoidasu ("to remember"): this one is "to 
 When you ask an AI to fix a 3D avatar, most of the time is lost on *where*. "The outer corner of the right eye, where it lifts a little when closed" means nothing to an AI that does not know which object or vertex you mean. In miru3D you click that spot, and you get one JSON with the object name, vertex index, coordinates, view angle, blink value, your comment and a screenshot. Paste it into Claude Code or Codex and the AI can point at the same place inside Blender.
 
 > **This is the very first version.** It has only been used in earnest on one model on the author's machine. If something does not work or is hard to understand, please tell me in an [Issue](https://github.com/kageyama-ai/miru3d/issues).
+
+![Turning a head, closing the eyes and dropping marks in miru3D](docs/images/demo.gif)
 
 ![The miru3D screen: a head turned 30 degrees with three marks on it](docs/images/screen.png)
 
